@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brushed DC Motor 3D Interactive</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: white;
+  background: #081321;
+}
+
+header {
+  text-align: center;
+  padding: 25px;
+  background: linear-gradient(120deg,#102d48,#087e9c);
+}
+
+header h1 {
+  margin: 0;
+  color: #65e5ff;
+}
+
+header p {
+  color: #d5eaff;
+}
+
+section {
+  background: #13243a;
+  margin: 18px auto;
+  padding: 20px;
+  width: 92%;
+  max-width: 1100px;
+  border-radius: 15px;
+  border: 1px solid #31516d;
+}
+
+h2 {
+  color: #65e5ff;
+}
+
+h3 {
+  color: #ffc46b;
+}
+
+.model-area {
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(#294e69,#081321);
+  perspective: 900px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.motor {
+  position: relative;
+  width: 240px;
+  height: 160px;
+  transform-style: preserve-3d;
+  transform: rotateX(-15deg) rotateY(-25deg);
+}
+
+.housing {
+  position: absolute;
+  width: 240px;
+  height: 160px;
+  background: linear-gradient(90deg,#435d76,#b3c9d8,#344d67);
+  border: 5px solid #d1e1eb;
+  border-radius: 35px;
+  transform: translateZ(-30px);
+  box-shadow: 0 15px 30px #0008;
+}
+
+.stator {
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  top: 8px;
+  left: 47px;
+  border-radius: 50%;
+  background: conic-gradient(#e44b60 0 170deg,#eee 170deg 190deg,#3765a0 190deg 350deg,#eee 350deg);
+  border: 12px solid #9db3c5;
+  transform: translateZ(15px);
+}
+
+.rotor {
+  position: absolute;
+  width: 95px;
+  height: 95px;
+  top: 33px;
+  left: 72px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#e5a64c 0 30deg,#72401f 30deg 40deg);
+  border: 10px solid #b8cbd8;
+  transform: translateZ(45px);
+  animation: spin 2s linear infinite;
+}
+
+.shaft {
+  position: absolute;
+  width: 15px;
+  height: 260px;
+  left: 112px;
+  top: -50px;
+  background: linear-gradient(90deg,#71889c,#fff,#647e92);
+  border-radius: 10px;
+  transform: translateZ(70px) rotateX(90deg);
+  transform-origin: center;
+}
+
+.commutator {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  top: 55px;
+  left: 95px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#d87935 0 40deg,#ffcf83 40deg 45deg);
+  border: 5px solid #9c633b;
+  transform: translateZ(85px);
+}
+
+.brush {
+  position: absolute;
+  width: 18px;
+  height: 55px;
+  top: 53px;
+  left: 70px;
+  background: #8999a5;
+  border: 2px solid #dce8ef;
+  transform: translateZ(95px);
+}
+
+.brush.right {
+  left: 152px;
+}
+
+@keyframes spin {
+  from { transform: translateZ(45px) rotate(0deg); }
+  to { transform: translateZ(45px) rotate(360deg); }
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.control {
+  background: #0b1a2b;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: #65e5ff;
+}
+
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  background: #087e9c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #10a9c8;
+}
+
+.part-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+  gap: 12px;
+}
+
+.part-card {
+  padding: 14px;
+  background: #0b1a2b;
+  border-radius: 10px;
+}
+
+li, p {
+  line-height: 1.7;
+  color: #d3e0ed;
+}
+
+.answer {
+  display: none;
+  color: #70e6ad;
+  margin-top: 8px;
+}
+
+.question {
+  background: #0b1a2b;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 10px;
+}
+
+label {
+  display: block;
+  margin: 7px 0;
+  cursor: pointer;
+}
+
+#rpm {
+  color: #65e5ff;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+@media(max-width:600px) {
+  .model-area { height: 320px; }
+  .motor { transform: scale(.75) rotateX(-15deg) rotateY(-25deg); }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>BRUSHED DC MOTOR</h1>
+  <p>แบบจำลองมอเตอร์กระแสตรง 3D Interactive</p>
+</header>
+
+<section>
+  <h2>1. ข้อมูลเบื้องต้น</h2>
+  <p>
+    Brushed DC Motor คือ มอเตอร์ไฟฟ้ากระแสตรงแบบมีแปรงถ่าน
+    ทำหน้าที่เปลี่ยนพลังงานไฟฟ้าให้เป็นพลังงานกลในรูปแบบการหมุน
+    โดยอาศัยแรงแม่เหล็กที่เกิดจากขดลวดและสนามแม่เหล็กของสเตเตอร์
+  </p>
+  <p>
+    ตัวอย่างการใช้งาน ได้แก่ พัดลม DC รถของเล่น
+    สายพานลำเลียงขนาดเล็ก ปั๊มน้ำ และหุ่นยนต์
+  </p>
+</section>
+
+<section>
+  <h2>2. โครงสร้างภายในมอเตอร์ 3D</h2>
+  <div class="model-area">
+    <div class="motor" id="motor">
+      <div class="housing"></div>
+      <div class="stator"></div>
+      <div class="rotor" id="rotor"></div>
+      <div class="shaft" id="shaft"></div>
+      <div class="commutator"></div>
+      <div class="brush"></div>
+      <div class="brush right"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <label>แรงดันไฟฟ้า: <span id="voltageText">6 V</span></label>
+      <input type="range" id="voltage" min="0" max="12" value="6">
+    </div>
+
+    <div class="control">
+      <label>โหลด: <span id="loadText">30%</span></label>
+      <input type="range" id="load" min="0" max="100" value="30">
+    </div>
+
+    <div class="control">
+      <label>ระยะการแยกชิ้นส่วน: <span id="explodeText">0%</span></label>
+      <input type="range" id="explode" min="0" max="100" value="0">
+    </div>
+  </div>
+
+  <h3>ความเร็วรอบจำลอง</h3>
+  <div id="rpm">1500 RPM</div>
+
+  <button onclick="changeDirection()">เปลี่ยนทิศทางหมุน</button>
+  <button onclick="toggleMotor()">หยุด / เล่น</button>
+  <button onclick="resetMotor()">รีเซ็ต</button>
+
+  <p id="directionText">ทิศทาง: ตามเข็มนาฬิกา</p>
+</section>
+
+<section>
+  <h2>3. ส่วนประกอบสำคัญ</h2>
+  <div class="part-grid">
+    <div class="part-card">
+      <h3>1. Stator</h3>
+      <p>ส่วนที่อยู่นิ่ง ทำหน้าที่สร้างสนามแม่เหล็ก</p>
+    </div>
+    <div class="part-card">
+      <h3>2. Rotor / Armature</h3>
+      <p>ส่วนที่หมุน มีแกนเหล็กและขดลวดอยู่ภายใน</p>
+    </div>
+    <div class="part-card">
+      <h3>3. Commutator</h3>
+      <p>ทำหน้าที่สลับการต่อกระแสไฟฟ้าเข้าสู่ขดลวดโรเตอร์</p>
+    </div>
+    <div class="part-card">
+      <h3>4. Brushes</h3>
+      <p>แปรงถ่านทำหน้าที่ส่งกระแสไฟฟ้าเข้าสู่คอมมิวเตเตอร์</p>
+    </div>
+    <div class="part-card">
+      <h3>5. Shaft</h3>
+      <p>เพลาสำหรับส่งกำลังหมุนไปยังอุปกรณ์ภายนอก</p>
+    </div>
+    <div class="part-card">
+      <h3>6. Housing</h3>
+      <p>โครงมอเตอร์ ทำหน้าที่ป้องกันและรองรับชิ้นส่วนภายใน</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4. หลักการทำงาน</h2>
+  <ol>
+    <li>จ่ายไฟฟ้ากระแสตรงเข้าสู่มอเตอร์</li>
+    <li>แปรงถ่านส่งกระแสไฟฟ้าไปยังคอมมิวเตเตอร์</li>
+    <li>กระแสไฟฟ้าไหลผ่านขดลวดโรเตอร์</li>
+    <li>ขดลวดเกิดสนามแม่เหล็ก</li>
+    <li>สนามแม่เหล็กของโรเตอร์ทำปฏิกิริยากับสนามแม่เหล็กของสเตเตอร์</li>
+    <li>เกิดแรงบิดทำให้โรเตอร์หมุน</li>
+    <li>คอมมิวเตเตอร์สลับการต่อกระแสเพื่อให้เกิดการหมุนต่อเนื่อง</li>
+    <li>เพลาส่งกำลังหมุนไปยังอุปกรณ์ที่เชื่อมต่อ</li>
+  </ol>
+</section>
+
+<section>
+  <h2>5. ตัวอย่างการใช้งาน</h2>
+  <ul>
+    <li>พัดลมไฟฟ้ากระแสตรง</li>
+    <li>สายพานลำเลียงขนาดเล็ก</li>
+    <li>แขนกลและหุ่นยนต์</li>
+    <li>ปั๊มน้ำ DC</li>
+    <li>รถของเล่นและระบบขับเคลื่อนขนาดเล็ก</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. ข้อดีและข้อจำกัด</h2>
+  <h3>ข้อดี</h3>
+  <ul>
+    <li>โครงสร้างไม่ซับซ้อน</li>
+    <li>ควบคุมความเร็วได้ง่าย</li>
+    <li>ให้แรงบิดเริ่มต้นได้ดี</li>
+    <li>เหมาะกับงานที่ใช้แหล่งจ่ายไฟ DC</li>
+  </ul>
+  <h3>ข้อจำกัด</h3>
+  <ul>
+    <li>แปรงถ่านเกิดการสึกหรอ</li>
+    <li>ต้องบำรุงรักษาเป็นระยะ</li>
+    <li>เกิดประกายไฟบริเวณหน้าสัมผัสได้</li>
+  </ul>
+  <h3>เปรียบเทียบกับ AC Induction Motor</h3>
+  <p>
+    Brushed DC Motor ใช้ไฟ DC และมีแปรงถ่านกับคอมมิวเตเตอร์
+    ส่วน AC Induction Motor ใช้ไฟ AC และมอเตอร์แบบกรงกระรอกทั่วไป
+    ไม่มีแปรงถ่านในโรเตอร์ จึงมักต้องการการบำรุงรักษาน้อยกว่า
+  </p>
+</section>
+
+<section>
+  <h2>7. แบบทดสอบ 5 ข้อ</h2>
+
+  <div class="question">
+    <b>ข้อ 1. ส่วนใดทำหน้าที่ส่งกระแสไฟฟ้าเข้าสู่คอมมิวเตเตอร์?</b>
+    <label><input type="radio" name="q1" value="ก"> ก. แปรงถ่าน</label>
+    <label><input type="radio" name="q1" value="ข"> ข. เพลา</label>
+    <label><input type="radio" name="q1" value="ค"> ค. โครงมอเตอร์</label>
+    <label><input type="radio" name="q1" value="ง"> ง. ตลับลูกปืน</label>
+    <button onclick="showAnswer(1,'ก')">ตรวจคำตอบ</button>
+    <div class="answer" id="a1">เฉลย: ก. แปรงถ่าน</div>
+  </div>
+
+  <div class="question">
+    <b>ข้อ 2. ส่วนใดเป็นส่วนที่หมุนของมอเตอร์?</b>
+    <label><input type="radio" name="q2" value="ก"> ก. Stator</label>
+    <label><input type="radio" name="q2" value="ข"> ข. Rotor</label>
+    <label><input type="radio" name="q2" value="ค"> ค. Housing</label>
+    <label><input type="radio" name="q2" value="ง"> ง. Brush</label>
+    <button onclick="showAnswer(2,'ข')">ตรวจคำตอบ</button>
+    <div class="answer" id="a2">เฉลย: ข. Rotor</div>
+  </div>
+
+  <div class="question">
+    <b>ข้อ 3. คอมมิวเตเตอร์มีหน้าที่อะไร?</b>
+    <label><input type="radio" name="q3" value="ก"> ก. ระบายความร้อน</label>
+    <label><input type="radio" name="q3" value="ข"> ข. รองรับเพลา</label>
+    <label><input type="radio" name="q3" value="ค"> ค. สลับการต่อกระแสในขดลวด</label>
+    <label><input type="radio" name="q3" value="ง"> ง. ป้องกันฝุ่น</label>
+    <button onclick="showAnswer(3,'ค')">ตรวจคำตอบ</button>
+    <div class="answer" id="a3">เฉลย: ค. สลับการต่อกระแสในขดลวด</div>
+  </div>
+
+  <div class="question">
+    <b>ข้อ 4. หากสลับขั้วไฟ DC ของมอเตอร์แม่เหล็กถาวรทั่วไป จะเกิดอะไรขึ้น?</b>
+    <label><input type="radio" name="q4" value="ก"> ก. ความเร็วเป็นศูนย์เสมอ</label>
+    <label><input type="radio" name="q4" value="ข"> ข. มอเตอร์เปลี่ยนเป็น AC</label>
+    <label><input type="radio" name="q4" value="ค"> ค. โครงมอเตอร์หมุน</label>
+    <label><input type="radio" name="q4" value="ง"> ง. ทิศทางการหมุนกลับด้าน</label>
+    <button onclick="showAnswer(4,'ง')">ตรวจคำตอบ</button>
+    <div class="answer" id="a4">เฉลย: ง. ทิศทางการหมุนกลับด้าน</div>
+  </div>
+
+  <div class="question">
+    <b>ข้อ 5. ข้อจำกัดของ Brushed DC Motor คืออะไร?</b>
+    <label><input type="radio" name="q5" value="ก"> ก. แปรงถ่านสึกหรอ</label>
+    <label><input type="radio" name="q5" value="ข"> ข. ใช้ไฟ DC ไม่ได้</label>
+    <label><input type="radio" name="q5" value="ค"> ค. ไม่มีเพลา</label>
+    <label><input type="radio" name="q5" value="ง"> ง. ไม่มีสนามแม่เหล็ก</label>
+    <button onclick="showAnswer(5,'ก')">ตรวจคำตอบ</button>
+    <div class="answer" id="a5">เฉลย: ก. แปรงถ่านสึกหรอ</div>
+  </div>
+</section>
+
+<section>
+  <h2>8. แหล่งอ้างอิง</h2>
+  <ul>
+    <li>Microchip Technology – Brushed DC Motor Fundamentals, AN905</li>
+    <li>Stephen J. Chapman – Electric Machinery Fundamentals</li>
+    <li>Clemson University – Brushed DC Motors</li>
+    <li>Diodes Incorporated – Brushed DC Motors and How to Drive Them</li>
+    <li>ROHM TechWeb – Construction of Brushed Motors</li>
+  </ul>
+</section>
+
+<script>
+const voltage = document.getElementById("voltage");
+const load = document.getElementById("load");
+const explode = document.getElementById("explode");
+
+const rotor = document.getElementById("rotor");
+const motor = document.getElementById("motor");
+
+let direction = 1;
+let running = true;
+
+function updateMotor() {
+  const v = Number(voltage.value);
+  const l = Number(load.value);
+  const e = Number(explode.value);
+
+  document.getElementById("voltageText").textContent = v + " V";
+  document.getElementById("loadText").textContent = l + "%";
+  document.getElementById("explodeText").textContent = e + "%";
+
+  const rpm = Math.round((v / 12) * 3000 * (1 - 0.62 * l / 100));
+
+  document.getElementById("rpm").textContent = rpm + " RPM";
+
+  const duration = rpm > 0 ? 60 / rpm : 999;
+  rotor.style.animationDuration = duration + "s";
+  rotor.style.animationDirection = direction === 1 ? "normal" : "reverse";
+
+  const separation = e * 0.8;
+  document.querySelector(".housing").style.transform =
+    `translateZ(${-30 - separation}px)`;
+
+  document.querySelector(".stator").style.transform =
+    `translateZ(${15 + separation}px)`;
+
+  document.querySelector(".commutator").style.transform =
+    `translateZ(${85 + separation * 2}px)`;
+
+  document.querySelectorAll(".brush").forEach(brush => {
+    brush.style.transform = `translateZ(${95 + separation * 2}px)`;
+  });
+
+  document.getElementById("shaft").style.transform =
+    `translateZ(${70 + separation * 2}px) rotateX(90deg)`;
+}
+
+voltage.addEventListener("input", updateMotor);
+load.addEventListener("input", updateMotor);
+explode.addEventListener("input", updateMotor);
+
+function changeDirection() {
+  direction *= -1;
+
+  document.getElementById("directionText").textContent =
+    direction === 1
+      ? "ทิศทาง: ตามเข็มนาฬิกา"
+      : "ทิศทาง: ทวนเข็มนาฬิกา";
+
+  updateMotor();
+}
+
+function toggleMotor() {
+  running = !running;
+  rotor.style.animationPlayState = running ? "running" : "paused";
+  document.getElementById("shaft").style.opacity = running ? "1" : ".5";
+}
+
+function resetMotor() {
+  voltage.value = 6;
+  load.value = 30;
+  explode.value = 0;
+  direction = 1;
+  running = true;
+  rotor.style.animationPlayState = "running";
+  document.getElementById("directionText").textContent =
+    "ทิศทาง: ตามเข็มนาฬิกา";
+  updateMotor();
+}
+
+function showAnswer(number, correct) {
+  const selected = document.querySelector(
+    `input[name="q${number}"]:checked`
+  );
+
+  const result = document.getElementById("a" + number);
+
+  if (!selected) {
+    result.textContent = "กรุณาเลือกคำตอบก่อน";
+  } else if (selected.value === correct) {
+    result.textContent = "ถูกต้อง! " + result.textContent;
+  } else {
+    result.textContent = "ยังไม่ถูกต้อง " + result.textContent;
+  }
+
+  result.style.display = "block";
+}
+
+updateMotor();
+</script>
+
+</body>
+</html>
